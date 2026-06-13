@@ -1,221 +1,340 @@
 # ☁️ Sky Emperor - Sistema de Coleta de Dados de Estações Meteorológicas
 
-# 1 - Criação das Tasks
+# Processo de Desenvolvimento
 
-A criação de tasks segue um processo coletivo, iniciado a partir das cerimônias do Scrum.
+## 1. Objetivo
 
-## 1.1 - Elicitação de Requisitos
-O time realiza sessões de brainstorming para entender os objetivos estratégicos do projeto
-e as necessidades dos stakeholders. Todos participam ativamente na formulação de perguntas
-e na análise das respostas.
-
-## 1.2 - Sprint Planning
-Momento de definir o que será feito na sprint. O time discute o backlog, define critérios
-de Definition of Ready (DoR) e Definition of Done (DoD), e estima esforços coletivamente.
-
-## 1.3 - Daily Meetings
-Breves alinhamentos diários onde cada pessoa compartilha: o que fez, o que vai fazer e se
-há algum impedimento.
-
-## 1.4 - Sprint Review
-Ao final da sprint, o time valida as entregas juntos.
----
-
-# 2 - Criação de Branches
-
-| Branch       | Descrição                                                                                                                                |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **main**     | Contém a versão **estável** do produto, pronta para deploy em produção. Somente merges aprovados e testados são realizados nesta branch. |
-| **dev**      | Branch de **desenvolvimento ativo**. É a base para criação de novas features e correções. Pode conter código instável.                   |
-                  |
-| **feature/** | Branches criadas a partir da `dev` para desenvolvimento de novas funcionalidades ou correções específicas.                               |
+Estabelecer padrões técnicos e normativos para o desenvolvimento seguro, promovendo a adoção de boas práticas de segurança da informação em todas as camadas de construção de software. Isso inclui a automação de testes de segurança, revisões de código rigorosas e a gestão de vulnerabilidades, visando proteger a integridade dos dados e a continuidade operacional dos sistemas e aplicações.
 
 ---
 
-## 2.1 - Responsabilidade do Desenvolvedor
+## 2. Escopo
 
-Durante o desenvolvimento, o responsável pela branch deve:
+As diretrizes aqui estabelecidas regem todas as atividades de engenharia e manutenção de software, englobando as etapas de design, codificação, revisão de código, testes de segurança, esteiras de automação (CI/CD), deploy e operação. Isso inclui, mas não se limita a:
 
-* Garantir que o código esteja funcional e testado localmente antes do push.
-* Resolver conflitos e falhas de build ou testes.
-* Realizar commits seguindo o padrão definido.
-* Abrir um Pull Request para revisão antes do merge.
-
----
-
-## 2.2 - Criação de Feature Branches
-
-A criação de uma **feature branch** ocorre sempre a partir da branch `dev`.
-O nome da branch deve seguir o padrão:
-
-```
-id-task-nome-da-task
-```
-
-### Exemplo:
-
-```
-scrum-45-ajuste-layout-dashboard
-```
-
-Essa convenção garante rastreabilidade direta entre o código e o item correspondente no board de tarefas.
+- Ecossistemas de APIs e Web Services
+- Aplicações Web e interfaces de usuário
+- Serviços de integração e fluxos de dados entre sistemas
 
 ---
 
-## 2.3 - Branches de Correção (Fix)
+## 3. Responsabilidades
 
-Para correções, o padrão utilizado é semelhante, alterando o prefixo para `fix`:
+O Departamento de Engenharia de Software é o principal custodiante da segurança nas soluções tecnológicas, competindo-lhe assegurar a aplicação rigorosa dos princípios de **Security by Design**. Essa responsabilidade é transversal, garantindo a conformidade técnica tanto na camada de código-fonte quanto no provisionamento e configuração da infraestrutura, visando uma postura de segurança holística e resiliente.
 
-```
-fix-id-task-nome-da-task
-```
+### Infraestrutura
 
-### Exemplo:
+- Realizar revisões de segurança e técnicas para identificar e corrigir vulnerabilidades.
+- Garantir que todos os componentes da infraestrutura estejam atualizados com patches e correções de segurança.
 
-```
-fix-scrum-12-corrigir-validacao-login
-```
+### Desenvolvedores
 
-Essas branches também são criadas a partir da `dev`, e após os testes, seguem o fluxo normal de merge (dev → main).
-
----
-
-## 2.4 - Fluxo de Integração Entre Branches
-
-O fluxo padrão de integração entre as branches segue esta ordem:
-
-```
-(feature → dev) → main
-```
-
-### Explicação do fluxo:
-
-1. **Feature → Dev**:
-   Ao concluir o desenvolvimento de uma feature ou correção, o desenvolvedor abre um Pull Request para a `dev`.
-   Após revisão e aprovação, o código é integrado.
-
-2. **Dev → Main**:
-   Após a validação final, o código é promovido para a `main`, tornando-se a versão oficial de produção.
+- Aplicar práticas de desenvolvimento seguro em todas as entregas, conforme os padrões definidos pelo grupo.
+- Revisar e testar o próprio código, identificando erros e falhas de segurança antes de ser enviado o Pull Request.
+- Participar das avaliações de código solicitadas, contribuir com feedbacks sobre desempenho e segurança.
+- Reportar imediatamente falhas ou suspeitas de vulnerabilidades ou comportamentos anômalos durante o desenvolvimento, testes e revisões.
+- Não inserir credenciais ou dados sensíveis diretamente no código ou repositórios.
 
 ---
 
-# 3 - Criação de Commits
+## 4. Ciclos de Desenvolvimento
 
-Os padrões de commits a seguir devem ser aplicados durante o desenvolvimento ou correção de partes do sistema, **sempre fazendo referência à task ou demanda** do projeto.
+### Gestão e Entrega
 
-O commit deve indicar claramente **o tipo de alteração**, **as tasks relacionadas** e **a descrição da entrega**, seguindo o formato abaixo.
+O ciclo operacional de desenvolvimento fundamenta-se na metodologia **Scrum**, iniciando-se pela etapa de **Elicitação de Requisitos** e alinhamento estratégico entre o Product Owner (PO) e os stakeholders. Este processo culmina na estruturação e priorização do **Product Backlog**.
 
----
-
-## 3.1 - Padrão de Commits
-
-```
-<tipo>: #<id-task> <descrição da alteração> 
-```
-
-**Exemplo:**
-
-```
-feat: #scrum-56 Implementação dos repositórios usados nas operações com as tabelas de variações climáticas
-```
+Subsequentemente, realiza-se a **Sprint Planning**, onde o time de engenharia define os critérios de **DoR (Definition of Ready)** e **DoD (Definition of Done)**, realiza o desdobramento de tarefas e estabelece o cronograma de entregas. A execução é pautada por ciclos de **Sprints**, com alinhamentos diários (**Daily Stand-ups**) para monitoramento de progresso e finalizada com a **Sprint Review** para validação das entregas.
 
 ---
 
-## 3.2 - Tipos de Commit
+### 4.1 Extração de Requisitos em Grupo
 
-| Tipo         | Quando utilizar                                                                                                       | Exemplo                                                                                                             |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **feat**     | Quando há adição de um novo recurso ou funcionalidade no código                                                       | `feat: #scrum-56 Implementação dos repositórios usados nas operações com as tabelas de variações climáticas` |
-| **fix**      | Quando há correção de um bug no código                                                                                | `fix: #scrum-56 Correção do componente de seleção de município`                                                         |
-| **docs**     | Quando há atualização na documentação do projeto                                                                      | `docs: #scrum-45 Inclusão de diagrama de modelo de BD para a aplicação`                                                 |
-| **style**    | Quando há mudanças de formatação que não afetam a lógica do código (indentção, espaçamento, nomes de variáveis, etc.) | `style: #scrum-56 Ajuste de nomes de variáveis para o padrão camelCase`                                      |
-| **refactor** | Quando o código é refatorado sem alterar a funcionalidade                                                             | `refactor: #scrum-56 Reorganização das classes de serviço para melhorar a legibilidade`                                 |
-| **test**     | Quando há adição ou modificação de testes automatizados                                                               | `test: #scrum-56 Adição de testes unitários para o módulo de autenticação`                                           |
-| **chore**    | Quando há mudanças menores, rotineiras ou de configuração, que não impactam diretamente o código de produção          | `chore: #scrum-50 Atualização das dependências do projeto`                                                              |
+A equipe realiza sessões de brainstorming para discutir a visão do projeto e estruturar questionários direcionados aos stakeholders. O objetivo é compreender os objetivos estratégicos e mapear as dores críticas do cliente. Com base nos requisitos fornecidos, estabelecemos o **Backlog inicial**, consolidando os primeiros requisitos para o desenvolvimento.
 
 ---
 
-# 4 - Criação de Pull Request
+### 4.2 Definição de Tasks
 
-O Pull Request (PR) é uma etapa essencial do fluxo de desenvolvimento colaborativo, permitindo que o código desenvolvido em uma branch seja revisado e integrado ao repositório principal.
-Este processo garante **qualidade**, **padronização** e **controle de alterações** dentro do projeto.
-
----
-
-## 4.1 - Padrão de Título do Pull Request
-
-O título do Pull Request deve seguir o formato:
-
-```
-<tipo>: #<id_task> <Descrição>
-```
-
-**Exemplo:**
-
-```
-feat: #123 implementar rota de autenticação
-```
-
-> O campo `<tipo>` deve corresponder ao tipo do commit (*feat*, *fix*, *docs*, *refactor*, *test*, *chore*, etc.).
-> O `<id_task>` faz referência à task no gerenciador de demandas.
-> A `<descrição>` deve ser breve, clara e indicar a entrega principal realizada.
+Com o backlog consolidado, a equipe realiza o refinamento técnico para decompor os itens em **User Stories** e tarefas menores/tasks. Esse processo visa reduzir ambiguidades e garantir clareza no desenvolvimento. Durante a sessão, definimos os **responsáveis** por cada atividade e realizamos a **estimativa de esforço/prazo**, assegurando a previsibilidade da entrega.
 
 ---
 
-## 4.2 - Revisão do Pull Request
+### 4.3 Desenvolvimento
 
-** Peer Review (Revisão por Pares)**  
-Iniciada assim que o PR é aberto. O desenvolvedor solicita a revisão técnica ao seu
-parceiro de dupla, com foco na lógica da implementação e detecção precoce de bugs.
-O feedback é dado diretamente no PR, de forma construtiva e específica.
+#### Estratégia de Branches
 
-# 5 - Processo de Finalização de Task
+Para manter o fluxo de trabalho organizado, toda nova tarefa é desenvolvida em uma branch isolada, criada a partir da `dev`. O padrão adotado (`id-task-nome-da-task`) permite que qualquer membro da equipe corrija instantaneamente uma alteração no código ao seu requisito original. Essa visibilidade é fundamental para manutenções rápidas e para um histórico de commits mais semânticos.
 
-O processo de finalização de uma task garante que todas as etapas de desenvolvimento, revisão e validação sejam executadas de forma organizada e padronizada.
+#### Processo de Desenvolvimento em Dupla
 
-Seguir este fluxo assegura qualidade no código, rastreabilidade no Jira e integração fluida entre desenvolvedores e a equipe de qualidade (Q/A).
+Nosso fluxo de trabalho baseia-se no desenvolvimento em dupla, onde cada integrante revisa as contribuições do parceiro em busca de melhorias e correções preventivas. Para garantir a estabilidade do projeto, integramos um fluxo de **Integração Contínua (CI)** que testa o código automaticamente a cada submissão. O merge final é condicionado ao sucesso dos testes e ao feedback positivo da revisão manual, garantindo um código limpo e funcional.
 
-1. ****Finalização do Desenvolvimento:****
+#### Padrão de Commit
 
-   Assim que o desenvolvedor concluir o desenvolvimento da task, ele deve realizar os commits finais seguindo o padrão definido e criar o ****Pull Request (PR)**** conforme as instruções do tópico 4.
+Para garantir um histórico de versões organizado e legível, adotamos uma convenção de mensagens baseada em **Conventional Commits**. Cada commit deve conter obrigatoriamente o tipo da alteração, o ID da task precedido por `#` e uma descrição clara.
 
-2. ****Abertura do Pull Request:****
+**Padrão:** `tipo: #id-task descrição da alteração`
 
-   O PR deve estar devidamente preenchido com o ****título****, ****descrição detalhada**** e ****checklist**** completo, garantindo que o código esteja atualizado com a branch `main` e que todos os testes tenham sido executados localmente.
+**Exemplo:** `feat: #123 implementar rota de autenticação`
 
-3. ****Atualização no Jira:****
+#### Revisão
 
-   Após abrir o PR, o desenvolvedor deve ****acessar o Jira**** e ****mover a task para o status de “Análise”****, indicando que a entrega está pronta para revisão.
+Implementamos um processo de revisão em dois níveis para assegurar a integridade do código:
 
-4. **Revisão pela Dupla (Peer Review):**  
-   O parceiro de dupla revisa o PR. Inconsistências são apontadas diretamente no PR para
-   correção antes de seguir para o time.
+1. **Peer Review (Revisão por Pares):** Iniciada assim que um Pull Request (PR) é aberto no GitHub. O desenvolvedor solicita a revisão técnica ao seu par, focando na lógica da tarefa e detecção precoce de bugs.
 
-5. ****Aprovação e Finalização:****
+2. **Team Code Review (Revisão Coletiva):** Antes do merge final na branch `main`, o time se reúne para uma inspeção minuciosa e holística. O objetivo é realizar um refinamento técnico detalhado, identificar débitos técnicos e discutir melhorias arquitetônicas para as próximas sprints, promovendo a propriedade coletiva do código.
 
-   Caso tudo esteja conforme o esperado, a ****Dupla aprovará o PR no repositório**** e ****alterará o status da task para “Finalizado” no Jira****.
+#### Deploy
 
-   Se houver inconsistências, a task retornará para o desenvolvedor com observações de correção.
+Optamos pela **Amazon Web Services (AWS)** como nosso provedor de nuvem oficial. A escolha fundamenta-se na alta escalabilidade e na vasta gama de recursos que permitem a evolução do projeto conforme a demanda. Além disso, a AWS oferece uma infraestrutura de segurança robusta, garantindo a integridade dos dados e o isolamento do ambiente. O deploy é totalmente automatizado via pipelines de CI/CD, assegurando entregas rápidas, consistentes e de baixo risco.
+
+#### Ambientes de Produção e Desenvolvimento
+
+O sistema é estruturado em dois ambientes principais: **Desenvolvimento (Development)** e **Produção (Production)**, garantindo isolamento, estabilidade e segurança durante o ciclo de vida da aplicação.
+
+**Ambiente de Desenvolvimento (Development)**
+
+O ambiente de desenvolvimento é destinado à implementação, testes e validação inicial de novas funcionalidades.
+
+- A branch `dev` representa a versão mais atual do ambiente de desenvolvimento.
+- Cada nova funcionalidade ou correção é desenvolvida em uma branch derivada da `dev`, seguindo o padrão definido (`id-task-nome-da-task`).
+- Após a conclusão da task, o código é submetido via Pull Request (PR) para a branch `dev`, passando por:
+  - Integração Contínua (CI)
+  - Testes automatizados
+  - Code Review
+
+Este ambiente permite rápida iteração e validação contínua, sem impactar a estabilidade do sistema em produção.
+
+**Ambiente de Produção (Production)**
+
+O ambiente de produção representa a versão estável e disponível para os usuários finais.
+
+- A branch `main` é a única responsável por refletir o estado do ambiente de produção.
+- Apenas código previamente validado e aprovado no ambiente de desenvolvimento é promovido para a `main`.
+- O merge para a `main` é condicionado a:
+  - Aprovação em revisões de código
+  - Sucesso em todos os testes automatizados
+  - Validação funcional das entregas
+
+Após o merge na branch `main`, o pipeline de CI/CD realiza automaticamente o deploy na infraestrutura da AWS.
+
+#### Fluxo de Promoção de Código
+
+O fluxo de promoção entre ambientes segue o seguinte padrão:
+
+1. Criação de branch a partir da `dev`
+2. Desenvolvimento da funcionalidade
+3. Abertura de Pull Request para `dev`
+4. Validação (CI + Code Review)
+5. Merge na `dev`
+6. Após validação completa, merge da `dev` para `main`
+7. Deploy automático em produção via CI/CD
+
+Esse modelo garante rastreabilidade, controle de qualidade e redução de riscos em cada entrega.
 
 ---
 
-# 6- backlog
+## 5. Modelagem e Desenvolvimento do Banco de Dados
 
-##  Backlog do Produto & Planejamento de Sprints
+A definição e estruturação do banco de dados foram realizadas seguindo princípios de modelagem relacional e boas práticas de integridade e consistência de dados. O processo adotado baseou-se na aplicação das formas normais, com o objetivo de eliminar redundâncias, evitar anomalias e garantir maior eficiência nas operações.
 
-Abaixo estão as User Stories priorizadas e estimadas pelo time, divididas por Sprints para facilitar o acompanhamento das entregas.
+### Processo de Modelagem
 
-| RF | Rank | Prioridade | User Story | Estimativa | Sprint |
-| :---: | :---: | :---: | --- | :---: | :---: |
-| **09** | 1 |  Alta | Como operador, quero efetuar login no sistema de forma segura para acessar as funcionalidades administrativas restritas. | 8 | **1** |
-| **02** | 2 |  Alta | Como administrador, quero cadastrar novos administradores e operadores para descentralizar e auxiliar na gestão do sistema. | 5 | **1** |
-| **01, 07** | 3 |  Alta | Como administrador, quero cadastrar ou remover estações meteorológicas para viabilizar a identificação e o registro dos dispositivos que enviarão dados ambientais. | 8 | **1** |
-| **03** | 4 |  Alta | Como usuário, quero visualizar as estações meteorológicas cadastradas para acompanhar o status e a localização dos dispositivos de coleta ativos. | 3 | **1** |
-| **02** | 5 |  Alta | Como operador, quero editar informações de estações meteorológicas para manter os dados cadastrais sempre atualizados e precisos. | 3 | **1** |
-| **05** | 6 |  Média | Como operador, quero cadastrar regras de alertas meteorológicos para que o sistema monitore continuamente condições climáticas críticas estabelecidas. | 5 | **1** |
-| **01** | 7 |  Média | Como usuário, quero receber dados enviados automaticamente pelas estações para armazenar as medições ambientais de forma persistente e escalável no banco de dados. | 13 | **2** |
-| **04** | 8 |  Média | Como operador e usuário, quero visualizar dashboards interativos com gráficos para analisar e interpretar de forma clara as variações climáticas registradas pelas estações. | 8 | **2** |
-| **04** | 9 |  Média | Como usuário, quero filtrar os dados meteorológicos por estação e período de tempo para focar minha análise em medições, eventos ou regiões específicas. | 5 | **2** |
-| **05** | 10 |  Média | Como usuário, quero receber alertas visuais no sistema para ser notificado imediatamente quando ocorrerem condições meteorológicas extremas ou anormais. | 5 | **3** |
-| **06** | 11 |  Média | Como operador, quero gerar relatórios meteorológicos consolidados para obter insights profundos e embasar tomadas de decisão sobre os dados coletados. | 13 | **3** |
-| **08** | 12 |  Baixa | Como usuário público ou estudante, quero acessar guias e tutoriais educativos para compreender com facilidade o significado e o contexto de cada parâmetro meteorológico exibido no sistema. | 3 | **3** |
+A modelagem do banco de dados foi conduzida em três etapas principais:
+
+**1. Modelo Conceitual**
+
+Nesta etapa, foram identificadas as entidades, atributos e relacionamentos do domínio da aplicação, com base nos requisitos levantados. O objetivo foi representar, de forma abstrata, as regras de negócio e a estrutura dos dados, sem considerar aspectos de implementação.
+
+**2. Modelo Lógico**
+
+A partir do modelo conceitual, foi realizada a transformação para o modelo lógico, adaptado ao paradigma relacional. Nessa fase, foram definidas:
+
+- Tabelas
+- Chaves primárias e estrangeiras
+- Relacionamentos (1:1, 1:N, N:N)
+- Restrições de integridade
+
+**3. Modelo Físico**
+
+Por fim, o modelo lógico foi convertido em scripts de implementação no banco de dados, considerando o SGBD utilizado (MySQL). Foram definidos:
+
+- Tipos de dados apropriados
+- Índices para otimização de consultas
+- Constraints (PK, FK, NOT NULL, UNIQUE)
+- Procedures, functions e triggers, quando necessário
+
+### Processo de Normalização
+
+Para garantir a qualidade estrutural do banco de dados, aplicou-se o processo de normalização até a **Terceira Forma Normal (3FN)**, seguindo as etapas:
+
+**Primeira Forma Normal (1FN):**
+- Eliminação de grupos repetitivos
+- Garantia de atomicidade dos atributos (cada campo contém apenas um valor)
+
+**Segunda Forma Normal (2FN):**
+- Remoção de dependências parciais
+- Todos os atributos não-chave dependem integralmente da chave primária
+
+**Terceira Forma Normal (3FN):**
+- Eliminação de dependências transitivas
+- Atributos não-chave dependem apenas da chave primária
+
+Esse processo resultou em um modelo de dados mais consistente, reduzindo redundâncias e prevenindo problemas como inconsistência e anomalias de inserção, atualização e exclusão.
+
+---
+
+## 6. Testes
+
+### 6.1 Visão Geral
+
+**Teste Unitário**
+
+Testes unitários visam validar a menor unidade de código (funções, componentes ou classes) de forma isolada, garantindo que as lógicas internas e regras de negócio estejam funcionando corretamente sem dependências externas.
+
+**Teste de Integração**
+
+Testes de integração verificam como diferentes módulos do sistema se comportam em conjunto, validando a comunicação e interação entre eles.
+
+### 6.2 Processo de Testes
+
+**Teste Unitário**
+
+- **Automação:** Os testes são integrados ao CI/CD, rodando automaticamente a cada push e pull request para as branches `dev` e `main`.
+- **Isolamento:** A unidade testada é isolada de dependências externas utilizando mocks.
+- **Verificação:** Os resultados são comparados com os esperados. Em caso de falha, o pull request é bloqueado até a correção.
+
+**Teste de Integração**
+
+- **Automação:** Executado na pipeline CI/CD após a validação bem-sucedida dos testes unitários.
+- **Validação de fluxo:** Executa processos completos em ambiente controlado que simula produção, verificando interfaces e integridade dos dados.
+- **Bloqueio:** Falhas impedem o deploy em produção, garantindo que nenhuma funcionalidade prejudique outra já existente.
+
+### 6.3 Ferramentas Utilizadas
+
+A definição das ferramentas de testes e qualidade de código foi realizada de forma colaborativa pela equipe, considerando critérios como desempenho, compatibilidade com o stack e facilidade de manutenção.
+
+Adotamos o **Jest** como principal framework de testes, devido à sua integração com TypeScript, suporte a mocks e execução rápida, e o **Pytest** para o back-end, pela sua simplicidade e flexibilidade. Para padronização do código, utilizamos **ESLint** e **Prettier**, com configurações definidas em conjunto. A automação de CI/CD é realizada com **GitHub Actions**, escolhido pela integração nativa com o repositório e facilidade de uso.
+
+| Ferramenta | Finalidade | Contexto de uso |
+|---|---|---|
+| Jest | Testes automatizados Front-end | Unitários e integração com suporte a mocks e TypeScript |
+| Pytest | Testes automatizados Back-end | Unitários e integração no servidor |
+| GitHub Actions | Execução da pipeline CI/CD | Disparo automático a cada push/pull request |
+| ESLint & Prettier | Padronização e qualidade de código | Lint e formatação automática no Front-end |
+
+---
+
+## 7. Stack de Gestão e Comunicação
+
+O time opera com um conjunto enxuto de ferramentas escolhidas para maximizar visibilidade, rastreabilidade e agilidade de comunicação e processo.
+
+### Jira — Gestão de Tasks e Backlog
+
+Toda a gestão do backlog, das sprints e do progresso individual de tasks é centralizada no Jira, projeto Tecsus. Cada item do backlog é um PBI (Product Backlog Item) que se desdobra em User Stories e tasks técnicas com os seguintes atributos obrigatórios:
+
+- ID único e rastreável — referenciado obrigatoriamente em branches e commits
+- Descrição no formato User Story: como [perfil], quero [ação] para [objetivo]
+- Critérios de aceitação mensuráveis e verificáveis
+- Story points estimados via Planning Poker
+- Sprint de origem e status atual (To Do / In Progress / In Review / Done)
+
+### Estimativa por Fibonacci
+
+A estimativa de esforço de cada task é realizada coletivamente, utilizando a escala Fibonacci como medida de complexidade relativa.
+
+| 1 | 2 | 3 | 5 | 8 | 13 | 21 |
+|---|---|---|---|---|---|---|
+| Trivial | Simples | Fácil | Moderada | Complexa | Alta | Muito alta |
+
+**Dinâmica de estimativa:**
+
+- PO e Master apresentam as User Stories e seus critérios de aceitação
+- É feita a leitura de todas as User Stories
+- O time em conjunto avalia cada uma delas e define o nível de esforço
+
+### Comunicação — Discord e WhatsApp
+
+| Canal | Uso | Boas práticas |
+|---|---|---|
+| Discord | Dailies remotas, reuniões de sprint review, discussões técnicas estruturadas, revisões de código em voz | Canais separados por contexto (geral, dev, alertas). Mensagens técnicas com contexto suficiente para não gerar dúvida. |
+| WhatsApp | Comunicação rápida e informal, avisos de impedimento urgente, alinhamentos fora do horário de trabalho | Impedimentos críticos comunicados em até 1h após identificados. Não substituir discussões técnicas que pertencem ao Discord ou Jira. |
+
+### Documentação — GitHub Wiki
+
+Toda a documentação técnica do projeto — arquitetura, modelo de dados, guias de configuração, decisões de design e processos de desenvolvimento — é mantida no GitHub Wiki do repositório `Inception-Fatec/api-4`. A wiki é tratada como parte do produto: atualizações de comportamento ou arquitetura que não chegam à documentação não são consideradas concluídas pelo DoD.
+
+- Decisões arquiteturais documentadas com contexto e alternativas consideradas
+- Guias de setup do ambiente atualizados a cada mudança de dependências
+- Changelog de sprint mantido com as entregas de cada ciclo
+- Documentação de API sincronizada com as rotas implementadas
+
+---
+
+## 8. Estrutura de Reuniões
+
+O time opera com duas cerimônias regulares: a **Daily**, de alinhamento diário e curto, e a **Sprint Review**, de avaliação e planejamento ao final de cada ciclo. Ambas têm formato, duração e responsabilidades definidos para garantir objetividade e respeito ao tempo do time.
+
+### Daily Stand-up
+
+| Atributo | Definição |
+|---|---|
+| Duração máxima | 20 minutos — encerrada no tempo independente da pauta restante |
+| Frequência | Diária, em todos os dias úteis da sprint |
+| Local | Sala de aula (presencial) ou canal de voz no Discord (remoto) — a definição é flexível conforme a disponibilidade do time no dia |
+| Organizador | Scrum Master — responsável por iniciar, mediar e encerrar a reunião dentro do tempo |
+| Formato | Cada membro responde sequencialmente às três perguntas padrão, sem abrir debates — discussões pontuais são agendadas para depois da daily |
+
+**Os três pontos obrigatórios de cada membro:**
+
+| # | Ponto | Objetivo |
+|---|---|---|
+| 1 | O que eu fiz ontem | Mantém o time informado sobre o progresso real das tasks em andamento |
+| 2 | O que eu vou fazer hoje | Sinaliza o foco do dia e permite que o time identifique dependências ou sobreposições |
+| 3 | Há algum impedimento | Expõe bloqueios para que o Scrum Master atue imediatamente na remoção — ninguém fica travado em silêncio |
+
+### Sprint Review
+
+| Atributo | Definição |
+|---|---|
+| Duração | Distribuída ao longo da semana de encerramento da sprint — sem reunião única |
+| Organizadores | Scrum Master e Product Owner em conjunto |
+| Participação | Obrigatória para todos os membros do time — a Sprint Review é o principal momento de alinhamento coletivo do ciclo |
+| Formato | Discussão aberta e estruturada — sem apresentações formais; o foco é na análise crítica do que foi entregue e no que vem a seguir |
+
+**Pauta estruturada da Sprint Review:**
+
+| Bloco | Descrição |
+|---|---|
+| Feedback do time | Cada membro compartilha sua percepção sobre a sprint: o que funcionou, o que foi difícil e o que poderia ter sido diferente. O objetivo é honestidade — não relatório. |
+| Pontos de melhoria | O time mapeia coletivamente os gargalos técnicos, de processo e de comunicação identificados no ciclo. Cada ponto levantado gera uma ação concreta para a sprint seguinte. |
+| Projeção de tasks | Com base na velocidade real da sprint encerrada, o time projeta a capacidade para o próximo ciclo e distribui as tasks do backlog priorizado. |
+| Ajuste de entregas | Tasks não concluídas são reavaliadas: repriorização, redistribuição ou decomposição em itens menores. Nenhuma task é simplesmente descartada sem decisão coletiva. |
+| Levantamento de novos requisitos | Espaço formal para que qualquer membro proponha novos requisitos identificados durante a sprint. Propostas são registradas no backlog e priorizadas pelo PO na sprint seguinte. |
+
+---
+
+## 9. Compromissos de Permanência
+
+A participação na Inception implica a aceitação e o cumprimento integral das regras a seguir. Elas foram construídas coletivamente pelo time e representam os padrões mínimos de profissionalismo e colaboração esperados de cada membro.
+
+### Sistema de Strikes
+
+O descumprimento de qualquer regra abaixo gera um **strike formal**, registrado e comunicado ao membro envolvido. O acúmulo de **três strikes** resulta no desligamento do membro do time, independente do motivo ou da combinação de regras infringidas.
+
+| # | Regra | Descrição e expectativa |
+|---|---|---|
+| 01 | Revisão e aprovação de Pull Requests | Todo Pull Request aberto por um membro do time deve ser revisado dentro do prazo definido na sprint. A aprovação de um PR é um ato de responsabilidade — quem aprova assume co-autoria sobre o que entra em produção. Revisões superficiais ou automáticas não são aceitas. |
+| 02 | Presença nas reuniões do time | A participação nas Dailies e na Sprint Review é obrigatória. Ausências devem ser comunicadas ao Scrum Master ou PO. Ausências sem justificativa comprometem o alinhamento do time e geram strike. |
+| 03 | Entrega contínua | Tasks assumidas na Sprint Planning são compromissos com o time, não metas pessoais. Evoluções devem ser visíveis no repositório de forma contínua — ausência de atualização por mais de 48h em uma task ativa requer justificativa. |
+| 04 | Comunicação de dificuldades sem demora | Qualquer bloqueio técnico, de entendimento ou de disponibilidade deve ser comunicado ao time imediatamente — na Daily ou, se urgente, pelo canal de mensagens no WhatsApp. Permanecer travado em uma task sem sinalizar gera atraso coletivo. Pedir ajuda é profissionalismo, não fraqueza. |
+| 05 | Atenção aos critérios de aceitação das tasks | Toda task é executada com base nos critérios de aceitação definidos no Jira e no escopo acordado na Sprint Planning. Entregas que não contemplam os critérios definidos não são consideradas concluídas pelo DoD e retornam para o membro responsável. Desvios de escopo devem ser discutidos com o time antes de serem implementados. |
+
+### Aplicação do Sistema de Strikes
+
+| Ocorrência | Status | Consequência |
+|---|---|---|
+| 1º Strike | Advertência formal | O Scrum Master comunica o strike ao membro de forma privada e registra a ocorrência. O time não é notificado publicamente. O membro tem ciência e assume o compromisso de correção. |
+| 2º Strike | Advertência final | Strike comunicado ao membro e registrado formalmente. O Scrum Master e o PO avaliam se há necessidade de redistribuição de responsabilidades ou suporte adicional ao membro. Considerado ponto crítico de atenção. |
+| 3º Strike | Desligamento | O membro é desligado do time, independente do contexto ou da combinação de regras infringidas. A decisão é comunicada pelo Scrum Master em conjunto com o PO. Não há margem para negociação após o terceiro strike. |
