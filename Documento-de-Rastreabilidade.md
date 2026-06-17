@@ -30,7 +30,6 @@ Ferramenta | Papel na Rastreabilidade
 🧪 Jest | Testes unitários do front-end (Next.js/TypeScript). Cobertura mínima: 70%. Bloqueia merge se não atingida.
 🐍 Pytest | Testes unitários do back-end (Python). Cobertura mínima: 70%. Mesma regra de bloqueio.
 🔎 ESLint + Prettier | Qualidade e padronização de código. Executados automaticamente a cada PR — falha bloqueia merge.
-⚙️ GitHub Actions | Orquestra a execução automática de todos os testes e lint. Garante que nenhum código não-testado chegue à main.
 
 
 <hr>
@@ -71,7 +70,6 @@ As ferramentas abaixo participam diretamente da cadeia de rastreabilidade — do
 | 🧪 **Jest** | Testes unitários do front-end (Next.js/TypeScript). Cobertura mínima: **70%**. Bloqueia merge se não atingida. |
 | 🐍 **Pytest** | Testes unitários do back-end (Python). Cobertura mínima: **70%**. Mesma regra de bloqueio. |
 | 🔎 **ESLint + Prettier** | Qualidade e padronização de código. Executados automaticamente a cada PR — falha bloqueia merge. |
-| ⚙️ **GitHub Actions** | Orquestra a execução automática de todos os testes e lint. Garante que nenhum código não-testado chegue à `main`. |
 
 ---
 
@@ -188,32 +186,8 @@ Um requisito é considerado **rastreável** quando todos os critérios abaixo s�
 
 ---
 
-## 🔄 6. Processo de Atualização da Matriz
 
-A Matriz de Rastreabilidade é um artefato vivo. Qualquer mudança em requisitos ou escopo exige atualização imediata.
-
-### ⚡ Gatilhos de atualização
-
-| Situação | Ação obrigatória |
-|---|---|
-| ➕ **Novo requisito** | Criar RF/RNF com novo ID no README. Criar US e tasks no Jira. Adicionar nova linha na matriz com Status = `Em Andamento`. |
-| ✏️ **Requisito alterado** | Atualizar descrição na linha correspondente. Revisar casos de uso e testes vinculados. Registrar data de alteração. |
-| ❌ **Requisito cancelado** | Manter a linha na matriz com Status = `Cancelado` e data. Nunca excluir — o histórico é parte da auditoria. |
-| 🚀 **Feature implementada** | Atualizar Status de `Em Andamento` para `Entregue`. Preencher Branch, Task(s) Jira e Ferramenta de Teste. |
-| 🔧 **Mudança de ferramenta de teste** | Atualizar coluna Ferramenta de Teste e registrar justificativa no PR ou nesta Wiki. |
-
-### 🪜 Fluxo de atualização
-
-1. 🔎 **Identificação** — qualquer membro percebe a necessidade de mudança
-2. 📝 **Proposta** — o responsável documenta com justificativa e impacto
-3. 🤝 **Aprovação coletiva** — time valida na próxima Daily ou reunião
-4. ✏️ **Atualização** — README + Jira + esta página da Wiki
-5. 💬 **Commit e PR** — `docs: #ID-task atualizar matriz de rastreabilidade`
-6. ✅ **Revisão e merge** — passa pelo fluxo normal de Peer Review + Team Code Review
-
----
-
-## 👥 7. Responsáveis pela Manutenção
+## 👥 6. Responsáveis pela Manutenção
 
 | Responsabilidade | Responsável | Descrição |
 |---|---|---|
