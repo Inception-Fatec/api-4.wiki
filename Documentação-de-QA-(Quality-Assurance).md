@@ -30,6 +30,118 @@ Peer Review + Team Code Review | Revisão por par e revisão coletiva antes do m
 Merge dev → main + Deploy AWS | Deploy automático após CI verde | Pipeline de produção estável
 Sprint Review | Validação das entregas pelo time completo | Relatório consolidado de todas as métricas
 
+---
+ 
+## 📊 4. Indicadores de Qualidade
+ 
+### 4.1 Métricas das Tasks (Jira)
+ 
+Estas métricas garantem que as tasks entrem bem definidas na sprint, reduzindo retrabalho e ambiguidade durante o desenvolvimento.
+ 
+**Percentual de tasks com descrição preenchida**
+- **Por que medir:** Mede o rigor do detalhamento das tasks antes da Sprint Planning. Tasks sem descrição aumentam a chance de interpretações erradas e retrabalho.
+- **Resultado esperado:** Meta: ≥ 80% das tasks com descrição preenchida. Coleta automatizada via API do Jira (`/rest/api/3/search/jql`).
+**Percentual de tasks com critérios de aceitação definidos**
+- **Por que medir:** Critérios de aceitação claros são fundamentais para que o desenvolvedor e o QA saibam quando uma tarefa está concluída. A ausência deles é uma das principais causas de bugs pós-deploy.
+- **Resultado esperado:** Meta: ≥ 80% das tasks com critérios de aceitação definidos antes do início da sprint.
+### 4.2 Métricas de Desenvolvimento
+ 
+Estas métricas garantem que o padrão de nomenclatura de branches e commits seja seguido por toda a equipe, facilitando rastreabilidade e correlação entre código e requisitos do Jira.
+ 
+**Percentual de branches criadas com nomenclatura correta**
+- **Por que medir:** O padrão adotado pelo time é `SCRUM-id-nome-da-task` (ex: `SCRUM-71-implementar-rota-grupos`). Branches fora do padrão dificultam a rastreabilidade entre o código e a task correspondente no Jira.
+- **Resultado esperado:** Meta: ≥ 90% das branches criadas no padrão correto.
+**Percentual de commits seguindo o padrão**
+- **Por que medir:** O padrão adotado segue duas convenções aceitas: `tipo: #SCRUM-id descrição da alteração` (ex: `feat: #SCRUM-71 implementar rota de grupos`) ou `Scrum id descrição` (ex: `Scrum 75 migrar infraestrutura para a aws`). Commits fora do padrão dificultam o entendimento do histórico, a geração de changelogs automáticos e a correlação com tasks do Jira.
+- **Resultado esperado:** Meta: ≥ 90% dos commits no padrão correto.
+> Tipos válidos: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`.
+ 
+### 4.3 Métricas de Pull Request
+ 
+**Taxa de aprovação de Pull Requests**
+- **Por que medir:** Indica a qualidade do código antes da integração. PRs aprovados sem necessidade de alterações demonstram maior aderência aos padrões definidos.
+- **Resultado esperado:** Meta: ≥ 80% dos PRs merged aprovados sem `CHANGES_REQUESTED`.
+**Tempo médio de revisão de Pull Requests**
+- **Por que medir:** Avalia a eficiência do processo de code review, evitando gargalos no desenvolvimento.
+- **Resultado esperado:** Meta: revisão concluída em até 24 horas após abertura do PR (medido entre abertura e merge), garantindo fluxo contínuo de desenvolvimento.
+### 4.4 Métricas de Pipeline CI/CD
+ 
+**Taxa de sucesso da pipeline CI/CD**
+- **Por que medir:** Verifica a estabilidade do processo de integração e deploy. Falhas frequentes indicam problemas no código ou nos testes.
+- **Resultado esperado:** Meta: ≥ 90% de taxa de sucesso, garantindo que o código está estável e pronto para deploy. Coletado via GitHub Actions API (`front-end` e `back-end`).
+**Tempo médio de execução da pipeline**
+- **Por que medir:** Avalia a eficiência da automação. Pipelines muito lentas impactam diretamente a produtividade da equipe.
+- **Resultado esperado:** Meta: execução em até 1 minuto, permitindo feedback ágil para os desenvolvedores.
+### 4.5 Cobertura de Testes Automatizados
+ 
+**Cobertura de testes automatizados (frontend e backend)**
+- **Por que medir:** Garante que as funcionalidades críticas estão sendo testadas automaticamente, reduzindo riscos de falhas após alterações no código.
+- **Resultado esperado:** Meta: cobertura mínima de 70% (statements), assegurando boa confiabilidade do sistema. Coletado via Jest (frontend) e Pytest (backend). O script também identifica rotas (`route.ts`) sem nenhum teste associado, comparando o filesystem do projeto com o relatório do Jest.
+---
+ 
+## 🤖 5. Bot de QA — Discord
+ 
+Para facilitar o acesso às métricas sem necessidade de rodar o script manualmente, foi desenvolvido um bot integrado ao servidor Discord da equipe. O bot importa diretamente as funções de coleta e geração de relatório do `qa_metrics.py`, expõe os comandos tanto no formato de prefixo (`!`) quanto como slash commands nativos do Discord (`/`), e mantém um tracker automático que monitora o Jira em busca de mudanças — tornando as métricas acessíveis a qualquer membro da equipe em tempo real, sem depender de execução manual.
+ 
+### 5.1 Comandos de métricas
+ 
+Disponíveis tanto com prefixo (`!`) quanto como slash command (`/`). Todos aceitam o número da sprint como argumento opcional (ex: `!qa 2` ou `/qa sprint:2`); sem argumento, consultam a sprint atual.
+ 
+| Comando | Descrição |
+|---|---|
+| `!qa` / `!relatorio` (`/qa`, `/relatorio`) | Gera o relatório completo da sprint com todas as métricas |
+| `!cobertura` (`/cobertura`) | Exibe apenas a cobertura de testes (Jest), incluindo rotas sem nenhum teste |
+| `!pipeline` (`/pipeline`) | Exibe apenas as métricas de pipeline CI/CD e Pull Requests |
+| `!branches` (`/branches`) | Exibe apenas as métricas de branches e commits no padrão |
+| `!documentos` (`/documentos`) | Lista os links de todas as documentações do projeto (QA, BD, CI, Testes, Deploy, Monitoramento, Processo de Desenvolvimento, Manual Técnico), repositórios e board Jira |
+| `!ajuda` / `!` (`/ajuda`) | Exibe a lista completa de comandos disponíveis |
+ 
+### 5.2 Comandos do Jira
+ 
+Além das métricas, o bot também expõe consultas diretas ao estado das tasks da sprint no Jira:
+ 
+| Comando | Descrição |
+|---|---|
+| `!jira` (`/jira`) | Status atual de todas as tasks da sprint, agrupadas por coluna |
+| `!sem-dono` (`/sem-dono`) | Lista as tasks abertas sem responsável atribuído |
+| `!em-review` (`/em-review`) | Lista as tasks em revisão há mais tempo que o limite configurado (padrão: 24h) |
+ 
+### 5.3 Tracker automático do Jira
+ 
+Além de responder a comandos, o bot verifica o Jira automaticamente a cada poucos minutos e posta alertas no canal sem precisar de nenhuma interação da equipe:
+ 
+- **Tasks atualizadas** — sempre que uma task muda de status (ex: "Em andamento" → "Em review"), o bot posta um card no canal com o responsável, a prioridade e a mudança de status;
+- **Tasks em review há mais de 24h** — o bot identifica tasks paradas na etapa de revisão acima do tempo limite e alerta o time, evitando gargalos no fluxo de PR/CR;
+- **Tasks sem responsável** — uma vez por dia o bot avisa quais tasks abertas da sprint ainda não têm ninguém atribuído, para que o PO ou o time corrija antes que isso afete o andamento da sprint.
+> Os nomes dos responsáveis exibidos pelo bot são abreviados automaticamente (ex: "Lucas Martins dos Santos Carmo" → "Lucas C.") para evitar que listas longas de tasks ultrapassem o limite de caracteres dos embeds do Discord.
+ 
+### 5.4 Envio do relatório por email e Discord
+ 
+Além do bot, o próprio `qa_metrics.py` pode disparar o relatório de fim de sprint diretamente, sem depender do Discord estar online:
+ 
+- `python qa_metrics.py --email` — envia o relatório por email (com formatação HTML colorida) para a lista de destinatários configurada;
+- `python qa_metrics.py --discord` — posta o mesmo relatório via webhook no canal configurado.
+Essa opção permite agendar o envio automático ao final de cada sprint via **GitHub Actions**, sem depender de nenhuma execução manual ou do bot estar online. O workflow `qa_report.yml` dispara automaticamente na data de fim de cada sprint (via `cron`) ou manualmente (via `workflow_dispatch`).
+ 
+> **Segurança:** todas as credenciais (Jira, GitHub, email, Discord) são lidas de variáveis de ambiente (`.env` local ou *Secrets* do repositório no CI) — nenhum token ou senha fica exposto no código-fonte.
+ 
+---
+ 
+## 🛠️ 6. Ferramentas Utilizadas
+ 
+| Ferramenta | Finalidade |
+|---|---|
+| **GitHub** | Versionamento de código e gerenciamento de Pull Requests |
+| **GitHub Actions** | Execução da pipeline de integração contínua e do relatório QA agendado |
+| **Jest** | Testes automatizados do frontend |
+| **Pytest** | Testes automatizados do backend |
+| **ESLint e Prettier** | Padronização e qualidade do código |
+| **Jira** | Gestão de tasks, sprints e critérios de aceitação |
+| **AWS CloudWatch** | Monitoramento de logs do backend |
+| **AWS** | Deploy e monitoramento do frontend |
+| **Discord** | Monitoramento das métricas de QA em tempo real |
+ 
+---
 
 <hr>
 <h2>✅ 7. Checklist de Qualidade</h2>
