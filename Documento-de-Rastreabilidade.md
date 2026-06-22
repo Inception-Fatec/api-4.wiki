@@ -16,48 +16,9 @@
 <li><a href="https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#3-mapeamento-requisitos--features--testes">🔗 Mapeamento: Requisitos × Features × Testes</a></li>
 <li><a href="https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#4-matriz-de-rastreabilidade">📊 Matriz de Rastreabilidade</a></li>
 <li><a href="https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#5-crit%C3%A9rios-de-rastreabilidade">✔️ Critérios de Rastreabilidade</a></li>
-<li><a href="https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#6-processo-de-atualiza%C3%A7%C3%A3o-da-matriz">🔄 Processo de Atualização da Matriz</a></li>
-<li><a href="https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#7-respons%C3%A1veis-pela-manuten%C3%A7%C3%A3o">👥 Responsáveis pela Manutenção</a></li>
 </ol>
 <hr>
-<h2>🛠️ 1. Ferramentas de Rastreabilidade</h2>
-<p>As ferramentas abaixo participam diretamente da cadeia de rastreabilidade — do requisito ao código testado.</p>
 
-Ferramenta | Papel na Rastreabilidade
--- | --
-📋 Jira | Registro de User Stories e tasks com IDs únicos (ex: scrum-12). Ponto de origem de cada requisito.
-🐙 GitHub | Histórico de branches, commits e Pull Requests vinculados ao ID da task. Fonte de verdade auditável.
-🧪 Jest | Testes unitários do front-end (Next.js/TypeScript). Cobertura mínima: 70%. Bloqueia merge se não atingida.
-🐍 Pytest | Testes unitários do back-end (Python). Cobertura mínima: 70%. Mesma regra de bloqueio.
-🔎 ESLint + Prettier | Qualidade e padronização de código. Executados automaticamente a cada PR — falha bloqueia merge.
-
-
-<hr>
-<blockquote>
-<p>🚀 <strong>Equipe Inception — FATEC São José dos Campos | API 4º Semestre | Parceiro: Tecsus | 2026</strong></p>
-</blockquote></body></html><!--EndFragment-->
-</body>
-</html># 🗺️ Rastreabilidade de Requisitos — Inception / Tecsus
-
-> **📁 Projeto:** Estação Meteorológica IoT — Inception / Tecsus
-> **🔗 Repositório:** github.com/Inception-Fatec/api-4
-> **🏷️ Versão:** v2.0 — Sprint 3 (Junho 2026)
-> **✍️ Responsável pelo documento:** Lucas
-> **✅ Revisado por:** Equipe Inception — Team Code Review
-
----
-
-## 📑 Índice
-
-1. [[🛠️ Ferramentas de Rastreabilidade](https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#1-ferramentas-de-rastreabilidade)](#1-ferramentas-de-rastreabilidade)
-2. [[🔍 Como os Requisitos São Rastreados](https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#2-como-os-requisitos-s%C3%A3o-rastreados)](#2-como-os-requisitos-são-rastreados)
-3. [[🔗 Mapeamento: Requisitos × Features × Testes](https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#3-mapeamento-requisitos--features--testes)](#3-mapeamento-requisitos--features--testes)
-4. [[📊 Matriz de Rastreabilidade](https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#4-matriz-de-rastreabilidade)](#4-matriz-de-rastreabilidade)
-5. [[✔️ Critérios de Rastreabilidade](https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#5-crit%C3%A9rios-de-rastreabilidade)](#5-critérios-de-rastreabilidade)
-6. [[🔄 Processo de Atualização da Matriz](https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#6-processo-de-atualiza%C3%A7%C3%A3o-da-matriz)](#6-processo-de-atualização-da-matriz)
-7. [[👥 Responsáveis pela Manutenção](https://claude.ai/chat/1be7558e-5400-437a-a36d-1fccbe12f613#7-respons%C3%A1veis-pela-manuten%C3%A7%C3%A3o)](#7-responsáveis-pela-manutenção)
-
----
 
 ## 🛠️ 1. Ferramentas de Rastreabilidade
 
@@ -187,16 +148,5 @@ Um requisito é considerado **rastreável** quando todos os critérios abaixo s�
 ---
 
 
-## 👥 6. Responsáveis pela Manutenção
-
-| Responsabilidade | Responsável | Descrição |
-|---|---|---|
-| 🗺️ Manutenção da Wiki e da Matriz | Lucas (DSM — Rastreabilidade) | Atualizar a cada sprint ou mudança de requisito. |
-| 📋 Registro de requisitos no Jira e README | PO + Time completo | Criar e priorizar User Stories. Garantir IDs permanentes e critérios de aceite claros. |
-| ⚙️ Manutenção da pipeline de CI/CD | Equipe DevOps | Garantir execução correta da pipeline. Definir e comunicar alterações nos limiares de cobertura. |
-| 🧪 Escrita e atualização de testes | Equipe de Desenvolvimento | Criar testes para cada nova feature. Atualizar quando comportamentos mudam. |
-| 👀 Revisão deste documento | Ao menos 1 membro da equipe | Revisar via PR antes de cada versão publicada. Registrar aprovação no histórico do PR no GitHub. |
-
----
 
 > 🚀 **Equipe Inception — FATEC São José dos Campos | API 4º Semestre | Parceiro: Tecsus | 2026**
