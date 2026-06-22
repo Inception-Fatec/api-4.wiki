@@ -213,6 +213,7 @@ Essa opção permite agendar o envio automático ao final de cada sprint via **G
      ❌ api/stations/route.ts: 31.29% statements
      ❌ login/page.tsx: 54.54% statements
 
+  ❌ Rotas com cobertura: 35.3% (6/17 routes cobertos)
   🔍 Rotas sem cobertura (nenhum teste importa esses arquivos):
      ⬜ app/api/alert-logs/route.ts
      ⬜ app/api/alerts/route.ts
@@ -266,6 +267,7 @@ Essa opção permite agendar o envio automático ao final de cada sprint via **G
   ⚠️ Arquivos abaixo da meta (70%):
      ❌ login/page.tsx: 54.54% statements
 
+  ❌ Rotas com cobertura: 36.8% (7/19 routes cobertos)
   🔍 Rotas sem cobertura (nenhum teste importa esses arquivos):
      ⬜ app/api/alert-logs/route.ts
      ⬜ app/api/alerts/route.ts
