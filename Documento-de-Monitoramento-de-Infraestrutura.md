@@ -6,31 +6,29 @@
 
 ## 📌 1. Visão Geral
 
-O processo de monitoramento de infraestrutura tem como objetivo garantir a **disponibilidade, performance e confiabilidade** do sistema ao longo de todo o ciclo de desenvolvimento e operação.
-
-A estratégia adota uma abordagem de **observabilidade contínua e proativa**, utilizando ferramentas consolidadas no mercado de DevOps:
+O processo de monitoramento de infraestrutura tem como objetivo garantir a **disponibilidade, performance e confiabilidade** do sistema em produção. A estratégia combina duas camadas complementares, instaladas e validadas contra a infraestrutura AWS real do projeto:
 
 | Ferramenta | Função |
 |---|---|
-| **Prometheus** | Coleta e armazenamento de métricas de infraestrutura e da aplicação em tempo real |
-| **Grafana** | Visualização de dashboards interativos com alertas visuais (vermelho = crítico) e automatizados |
-| **Node Exporter / cAdvisor** | Exportadores de métricas do sistema operacional e containers Docker |
-| **AWS CloudWatch** | Monitoramento de infraestrutura em nuvem com alarmes proativos baseados nos resultados dos testes de stress |
+| **Node Exporter** | Instalado diretamente nas 5 instâncias EC2, coleta CPU, memória, disco e rede de cada servidor via IPs privados da VPC |
+| **prom-client** | Instrumentação direta no código Next.js — expõe métricas nativas do processo Node.js (CPU, memória, heap, event loop) via `/api/monitoring` |
+| **Prometheus** | Roda no bastion (10.0.4.175), coleta métricas de todas as instâncias EC2 e da aplicação em tempo real |
+| **Grafana** | Visualização de dashboards interativos com alertas visuais (vermelho = crítico), também no bastion |
+| **AWS CloudWatch** | Monitoramento gerenciado da infraestrutura AWS com alarmes operacionais |
 | **GitHub Actions** | Automação do pipeline de CI/CD com validação de builds e deploys |
 
-Essa stack garante visibilidade completa sobre o comportamento do sistema em produção, permitindo identificar gargalos, prever falhas e agir proativamente antes que impactem os usuários finais.
+>  Essa combinação garante visibilidade em dois níveis: o **servidor como um todo** (Node Exporter) e o **processo da aplicação em si** (prom-client) — o que permite distinguir, por exemplo, se um alto uso de CPU é causado pela aplicação ou por outro processo no host.
 
 ---
 
 ## 🎯 2. Objetivos do Monitoramento
 
 - Garantir a disponibilidade contínua da aplicação e dos serviços de coleta de dados meteorológicos
-- Identificar gargalos de performance em tempo real (CPU, memória, rede e banco de dados)
-- Monitorar o volume de dados recebidos pelas estações meteorológicas e o throughput da API
-- Alertar a equipe automaticamente em caso de falhas, indisponibilidade ou degradação de serviço
-- Prover histórico de métricas para análise de tendências e planejamento de capacidade
+- Identificar gargalos de performance em tempo real em cada componente da infraestrutura
+- Monitorar o processo da aplicação Next.js diretamente (CPU, memória, event loop) via prom-client
+- Alertar a equipe automaticamente antes que problemas impactem os usuários finais
 - **Detectar problemas antes que o cliente os perceba** — a diferença entre descobrir um incidente pelo cliente e descobrir antes dele é um dashboard com alarmes bem configurados
-- Garantir, de forma contínua e mensurável, que a infraestrutura comporta a carga projetada para os próximos 10 anos, sinalizando com antecedência quando upgrades forem necessários
+- Validar continuamente que a infraestrutura comporta a carga projetada para os próximos 10 anos
 
 ---
 
@@ -38,253 +36,250 @@ Essa stack garante visibilidade completa sobre o comportamento do sistema em pro
 
 ### 3.1 Capacidade Projetada (Requisito de Negócio)
 
-Todo o monitoramento foi dimensionado a partir das seguintes premissas, alinhadas com o cliente Tecsus:
+Todo o monitoramento foi calibrado a partir das seguintes premissas, alinhadas com o cliente Tecsus:
 
-| Parâmetro | Valor |
-|---|---|
-| Usuários iniciais (Ano 1) | 1.000 cadastrados — 100 simultâneos (10%) |
-| Crescimento anual | 10% ao ano |
-| Estações no Ano 1 | ~1.928 (razão 1,928 estações/usuário) |
-| Estações no Ano 10 | ~5.000 |
-| Intervalo de medição | 5 minutos por estação |
-| Retenção de dados | Indefinida (dados não podem ser apagados) |
-| Horizonte de planejamento | 10 anos |
+| Parâmetro | Ano 1 | Ano 10 |
+|---|---|---|
+| Usuários cadastrados | 1.000 | 2.358 |
+| Usuários simultâneos (10%) | 100 | 236 |
+| Estações meteorológicas | ~1.928 | 5.000 |
+| Leituras por dia | ~11,1 milhões | ~28,8 milhões |
+| Volume acumulado (banco) | ~193 GB | ~3,2 TB |
+| Intervalo de medição | 5 min/estação | 5 min/estação |
 
-Esses números são a **referência usada para calibrar todos os thresholds de alerta** do CloudWatch e do Grafana — ou seja, os limites não são arbitrários; derivam diretamente da capacidade que a aplicação precisa suportar.
+Esses números são a **referência usada para calibrar todos os thresholds de alerta** — os limites não são arbitrários; derivam diretamente da capacidade que a aplicação precisa suportar.
 
-### 3.2 Validação via Teste de Stress (K6)
+### 3.2 Teste de Stress (K6) — Referência de Carga Projetada
 
-Antes de definir qualquer threshold de alerta, a equipe executou um teste de stress real com K6 (**79.159 requisições em 58 minutos**, banco populado com **9,1 milhões de medições**):
 
-| Fase do Teste | VUs | Representa |
+**79.159 requisições em 58 minutos** | Banco: 9,1 milhões de medições | Taxa de erro: **0,00%**
+
+| Fase | VUs | Representa |
 |---|---|---|
 | Carga Ano 1 | 100 | 1.000 usuários, 10% simultâneos — carga base |
 | Pico / Stress | 200 | Dobro da carga atual — teste de limite |
 | Carga Ano 5 | 162 | 1.611 usuários × 10% — projeção 5 anos |
 | Carga Ano 10 | 259 | 2.594 usuários × 10% — projeção 10 anos |
 
-**Resultado:** taxa de erro lógica permaneceu em **0,00%** em todos os cenários. Porém, a partir de ~150 VUs (equivalente ao Ano 3), a latência (P95) ultrapassou o limite de SLA de 2–3 segundos, chegando a picos de até 13,2 segundos no endpoint `/api/stations`.
+**Resultado:** a partir de ~150 VUs (Ano 3), a latência (P95) ultrapassou 10s no frontend. CPU do frontend: **53,8%**. CPU do banco: **~18%** — confirma que o banco não é o gargalo.
 
-- ✅ A aplicação **funciona corretamente até o Ano 10** em termos de erros (0% de falha)
-- ⚠️ A partir do **Ano 3 (~150 VUs)**, a experiência do usuário degrada (respostas lentas) caso a infraestrutura atual (t3.small) não seja atualizada
+### 3.3 Dashboards Grafana — Monitoramento Real da Infraestrutura AWS
 
-### 3.3 Dashboards Grafana (Ambiente Local)
+Os quatro dashboards abaixo foram configurados e validados com a aplicação rodando na infraestrutura AWS real, com os 5 Node Exporters ativos e o prom-client coletando métricas de `skyemperor.space`.
 
-Os dashboards abaixo foram configurados com Node Exporter + Prometheus, rodando localmente via Docker Compose.
+**Acesso:** `http://44.221.251.210:3002` (usuário: `admin`)
 
-#### Gráfico 1 — Uso de CPU da Máquina
+#### Gráfico 1 — CPU por Instância EC2 (%)
 
 ```promql
 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
 ```
 
-Converte o tempo de CPU ocioso (idle) em percentual de uso real. Durante o teste de stress (K6), a CPU do frontend (t3.small) chegou a **43,8%** sob carga equivalente ao Ano 10 (259 VUs). O valor observado localmente (~13%) demonstra operação normal, com margem significativa antes de atingir o threshold de **50%** que dispararia o alarme do CloudWatch.
+Mostra o uso percentual de CPU das 5 instâncias EC2 identificadas pelos IPs privados reais da VPC. Em operação normal (~20%), há margem confortável antes do threshold de alerta (70%). No teste de stress, o frontend chegou a 53,8% sob carga do Ano 10 (259 VUs).
 
-#### Gráfico 2 — Armazenamento em Disco Livre
+#### Gráfico 2 — Memória Disponível por Instância EC2 (%)
 
 ```promql
-(node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100
+(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100
 ```
 
-Monitora o percentual de disco disponível. O ambiente local apresenta ~10% livre (219 GB total, 90% em uso) — **abaixo do threshold de 20%** definido nos alertas. Em produção, esse cenário acionaria o alarme `FreeStorageSpace (RDS) < 20%` do CloudWatch e o alerta "Disco crítico" no Grafana (destaque visual em vermelho).
+Percentual de RAM disponível em cada instância. As t3.micro têm 1GB de RAM — pouca folga. Se um serviço começar a consumir memória excessiva, esse gráfico sinaliza antes do OOM killer encerrar o processo.
 
-> 💡 Esse é exatamente o tipo de situação que o monitoramento foi desenhado para capturar antes que afete a aplicação — o crescimento da tabela `measurements` no PostgreSQL (~193 GB no Ano 1, chegando a ~3,2 TB no Ano 10) segue a mesma lógica.
+#### Gráfico 3 — CPU da Aplicação Next.js em Produção (%)
 
-### 3.4 Sinais de Alerta e Significado (baseado no teste K6)
+```promql
+rate(inception_api_process_cpu_seconds_total{job="backend-api"}[1m]) * 100
+```
+
+Mede especificamente o processo Node.js em `skyemperor.space` — não a instância como um todo. Em operação normal: 0,6–1,1%. Permite identificar se CPU alta na instância é causada pela aplicação ou por outro processo.
+
+#### Gráfico 4 — Memória Residente da Aplicação em Produção (MB)
+
+```promql
+inception_api_process_resident_memory_bytes{job="backend-api"} / 1024 / 1024
+```
+
+Memória física (RSS) usada pelo processo Node.js. Valor atual: ~102–104 MB (saudável para Next.js com SSR). Crescimento contínuo sem estabilização por mais de 30 minutos seria o primeiro sinal de vazamento de memória.
+
+### 3.4 Sinais de Alerta e Significado
 
 | Sinal Monitorado | Threshold | O que significa |
 |---|---|---|
-| CPU do frontend > 50% por 5 min | CloudWatch | Saturação iminente. No teste, 43,8% já correspondia à carga do Ano 10 (259 VUs) com latência acima do SLA |
-| CPUCreditBalance < 50 | CloudWatch | Instância T3 prestes a throttlar CPU para 10–20% silenciosamente. No teste, caiu de 576 para 285 em 58 min |
-| FreeStorageSpace (RDS) < 20% | CloudWatch | Tabela `measurements` se aproximando do limite (~3,2 TB em 10 anos) |
-| P95 da API > 2–3s | Grafana / K6 mensal | Latência real se aproximando do limite de SLA (saturação a partir de ~150 VUs) |
-| DatabaseConnections > 80/100 | CloudWatch | Pool de conexões do banco próximo do limite — necessidade de scale up |
+| CPU das instâncias EC2 > 70% por 5 min | Grafana / CloudWatch | Saturação iminente. No teste, 53,8% no frontend já correspondia à carga do Ano 10 com latência fora do SLA |
+| Memória disponível < 25% | Grafana / CloudWatch | Instâncias t3.micro com 1GB de RAM têm margem pequena — < 250MB livres indica risco real |
+| CPU da aplicação > 50% | Grafana (prom-client) | Processo Node.js consumindo quase toda a CPU — sobrecarga de requisições |
+| Memória RSS crescendo sem parar | Grafana (prom-client) | Possível vazamento de memória |
+| Node Exporter DOWN | Prometheus | Instância possivelmente inacessível — alarme crítico |
+| backend-api DOWN | Prometheus | Endpoint `/api/monitoring` não responde — aplicação pode estar fora do ar |
 
 ### 3.5 Plano de Escalonamento — Resposta aos Alertas
 
-Cada alerta está diretamente associado a uma ação de upgrade na AWS. Todos os upgrades são executados **sem downtime**.
-
-| Ano (estimado) | Gatilho (Monitoramento) | Ação na AWS | De → Para |
-|---|---|---|---|
-| Ano 3–4 | CPU do RDS > 50% ou Storage > 800 GB | Upgrade do PostgreSQL | `db.t3.large` → `db.t3.xlarge` (+US$ 120/mês) |
-| Ano 4 | P95 do frontend > 2s em carga normal / CPU > 50% sustentada | Adicionar 3ª instância de frontend | 2× `t3.medium` → 3× `t3.medium` (+US$ 37/mês) |
-| Ano 5 | MongoDB > 200 GB ou latência de escrita > 200 ms | Upgrade do MongoDB | 3× `t3.medium` → 3× `t3.large` (+US$ 110/mês) |
-| Ano 6–7 | Custo EMQX Serverless > US$ 234/mês | Migrar para EMQX Dedicated Flex | Serverless → Dedicated Flex (US$ 234/mês fixo) |
-| Ano 8–9 | Storage PostgreSQL > 2 TB | Migrar para Aurora PostgreSQL | RDS `t3.xlarge` → Aurora Serverless v2 |
-| Ano 10 | 5.000 estações ativas simultâneas | Load Balancer + Read Replicas | RDS Multi-AZ → + 2 Read Replicas |
+| Quando | Gatilho (Monitoramento) | Ação |
+|---|---|---|
+| Imediato | CPU > 50% ou memória < 25% sustentados | Verificar logs; se for carga, adicionar instância de frontend |
+| Ano 3–4 | CPU do postgres > 50% ou storage > 800 GB | Upgrade do tipo de instância do PostgreSQL |
+| Ano 4 | P95 do frontend > 2s em carga normal | Adicionar segunda instância de frontend com Load Balancer |
+| Ano 5 | MongoDB > 200 GB ou latência de escrita > 200 ms | Upgrade das instâncias MongoDB |
+| Ano 8–9 | Storage PostgreSQL > 2 TB | Migrar para Aurora PostgreSQL |
+| Ano 10 | 5.000 estações ativas simultâneas | Adicionar Read Replicas para separar tráfego de leitura/escrita |
 
 ---
 
 ## 🏗️ 4. Arquitetura da Stack de Monitoramento
 
-### 4.1 Coleta de Métricas — Prometheus
+### 4.1 Instâncias Monitoradas
 
-O Prometheus realiza scraping periódico nos seguintes exportadores:
+| Instância | IP Privado | Tipo | Função | Node Exporter |
+|---|---|---|---|---|
+| tecsus-frontend | 10.0.4.235 | t3.small | Next.js + prom-client | ✅ UP |
+| tecsus-postgres | 10.0.134.18 | t3.micro | PostgreSQL | ✅ UP |
+| tecsus-mongo | 10.0.129.70 | t3.micro | MongoDB (staging MQTT) | ✅ UP |
+| tecsus-subscriber | 10.0.138.182 | t3.micro | MQTT Subscriber | ✅ UP |
+| tecsus-processor | 10.0.129.76 | t3.micro | Data Processor | ✅ UP |
 
-| Exportador | O que monitora | Porta padrão |
-|---|---|---|
-| Node Exporter | CPU, memória RAM, disco, rede do servidor | 9100 |
-| cAdvisor | Uso de recursos por container Docker | 8080 |
-| Prometheus (self) | Métricas internas do próprio Prometheus | 9090 |
-| App custom metrics | Requisições da API, erros, latência (via `/metrics`) | — |
+O Prometheus e o Grafana rodam no **bastion** (10.0.4.175) via Docker Compose, dentro da VPC, com acesso direto aos IPs privados via Security Groups (porta 9100 liberada para `10.0.0.0/16`).
 
-### 4.2 Visualização — Grafana
-
-O Grafana foi escolhido por sua capacidade de destacar alertas críticos visualmente em tempo real. Estados de alerta são exibidos em **vermelho** no dashboard, permitindo identificação imediata sem depender de notificação externa.
-
-**Dashboards disponíveis:**
-- **Dashboard de Infraestrutura:** CPU, RAM, Disco e Rede do servidor de produção
-
-**Como acessar:** após subir a stack via Docker Compose, acesse `http://localhost:3000` (usuário: `admin`, senha: definida na variável `GF_SECURITY_ADMIN_PASSWORD`).
-
-**Queries PromQL implementadas e validadas:**
-
-```promql
-# Uso de CPU (%)
-100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
-
-# Espaço disponível em disco (%)
-(node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100
-```
-
-### 4.3 Monitoramento de Nuvem — AWS CloudWatch
-
-Thresholds calibrados com base nos resultados reais do teste K6 (79.159 requisições, 58 min):
-
-| Métrica CloudWatch | Threshold | Justificativa |
-|---|---|---|
-| CPUUtilization | > 50% por 5 min | Frontend t3.small atingiu 43,8% no teste — 50% é margem de segurança |
-| FreeStorageSpace (RDS) | < 20% | Tabela `measurements` acumula ~3,2 TB em 10 anos — alarme crítico |
-| DatabaseConnections | > 80/100 | Scale up do pool de conexões necessário |
-| CPUCreditBalance | < 50 | Instâncias T3 com crédito baixo throttlam CPU para 10–20% silenciosamente |
-| StatusCheckFailed | Qualquer falha | Alarme crítico imediato — instância inacessível |
-
-> ⚠️ **Sobre CPUCreditBalance:** quando os créditos se esgotam em instâncias T3, a CPU throttla silenciosamente para 10–20% **sem gerar erro visível na aplicação**. No teste de stress, o CPUCreditBalance do frontend caiu de 576 para 285 em 58 minutos — em produção contínua, esgotaria em aproximadamente 2 horas.
-
-### 4.4 Sistema de Alertas
-
-Alertas configurados no Grafana com notificações para o canal da equipe (e-mail).
-
-| Alerta | Condição de Disparo | Severidade |
-|---|---|---|
-| Serviço indisponível | Container parado por mais de 1 minuto | 🔴 Crítico |
-| CPU elevada | Uso de CPU > 50% por mais de 5 minutos | 🟠 Alto |
-| Memória elevada | Uso de RAM > 50% por mais de 5 minutos | 🟠 Alto |
-| Disco crítico | Espaço em disco < 20% disponível | 🟠 Alto |
-| Latência da API | Tempo de resposta médio > 2 segundos | 🟡 Médio |
-| Sem dados das estações | Nenhuma leitura recebida por > 30 minutos | 🟡 Médio |
-| Falha no build CI/CD | Pipeline do GitHub Actions com status de falha | 🟠 Alto |
-
-**Como configurar e ajustar alertas no Grafana:**
-1. Acesse o painel desejado e clique em **Edit**
-2. Vá até a aba **Alert**
-3. Defina a condição (ex: `WHEN avg() OF query(A, 5m, now) IS ABOVE 50`)
-4. Configure o canal de notificação em **Alerting → Notification channels**
-5. Salve o painel — o alerta fica ativo imediatamente
-
----
-
-## ⚙️ 5. Configuração da Stack
-
-### 5.1 `docker-compose.monitoring.yml`
+### 4.2 `docker-compose.yml` (bastion — `~/monitoring/`)
 
 ```yaml
-version: '3.8'
 services:
   prometheus:
     image: prom/prometheus:latest
+    container_name: prometheus
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
-      - '9090:9090'
+      - "9090:9090"
 
   grafana:
     image: grafana/grafana:latest
+    container_name: grafana
     ports:
-      - '3000:3000'
+      - "3002:3000"
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
-    volumes:
-      - grafana_data:/var/lib/grafana
-
-  node-exporter:
-    image: prom/node-exporter:latest
-    ports:
-      - '9100:9100'
-
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:latest
-    ports:
-      - '8080:8080'
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:ro
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-
-volumes:
-  grafana_data:
+    depends_on:
+      - prometheus
 ```
 
-### 5.2 `prometheus.yml`
+**Para subir:**
+```bash
+cd ~/monitoring
+sudo docker-compose up -d
+```
+
+### 4.3 `prometheus.yml` (bastion — `~/monitoring/prometheus/`)
 
 ```yaml
 global:
   scrape_interval: 15s
+  evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: 'node-exporter'
+  - job_name: "node-exporters-aws"
     static_configs:
-      - targets: ['node-exporter:9100']
+      - targets:
+          - "10.0.134.18:9100"   # tecsus-postgres
+          - "10.0.129.70:9100"   # tecsus-mongo
+          - "10.0.138.182:9100"  # tecsus-subscriber
+          - "10.0.129.76:9100"   # tecsus-processor
+          - "10.0.4.235:9100"    # tecsus-frontend
 
-  - job_name: 'cadvisor'
+  - job_name: "backend-api"
+    metrics_path: "/api/monitoring"
     static_configs:
-      - targets: ['cadvisor:8080']
-
-  - job_name: 'backend-api'
-    static_configs:
-      - targets: ['backend:8000']  # ajustar porta conforme o projeto
+      - targets: ["skyemperor.space"]
 ```
 
-**Para subir a stack:**
+### 4.4 Instalação do Node Exporter nas instâncias privadas
+
+Executado via SSH a partir do bastion, usando loop para todas as instâncias:
+
 ```bash
-docker compose -f docker-compose.monitoring.yml up -d
+# Copiar a chave para o bastion primeiro
+scp -i ~/Downloads/labsuser.pem ~/Downloads/labsuser.pem ubuntu@44.221.251.210:~/labsuser.pem
+
+# No bastion — instalar Node Exporter em todas as instâncias privadas
+for ip in 10.0.4.235 10.0.134.18 10.0.129.70 10.0.138.182 10.0.129.76; do
+  echo "Instalando em $ip..."
+  ssh -i ~/labsuser.pem ubuntu@$ip "
+    wget -q https://github.com/prometheus/node_exporter/releases/download/v1.8.2/node_exporter-1.8.2.linux-amd64.tar.gz &&
+    tar xzf node_exporter-1.8.2.linux-amd64.tar.gz &&
+    nohup ./node_exporter-1.8.2.linux-amd64/node_exporter > /tmp/node_exporter.log 2>&1 &
+    echo 'OK'
+  "
+done
 ```
+
+> ⚠️ O Node Exporter iniciado com `nohup` não persiste após reboot da instância. Para produção, configurar como serviço systemd.
+
+### 4.5 Endpoint de métricas da aplicação (`/api/monitoring`)
+
+```typescript
+import { register, collectDefaultMetrics } from "prom-client";
+import { NextResponse } from "next/server";
+
+collectDefaultMetrics({ prefix: "inception_api_" });
+
+export async function GET() {
+  try {
+    const metrics = await register.metrics();
+    return new NextResponse(metrics, {
+      headers: { "Content-Type": register.contentType },
+    });
+  } catch {
+    return new NextResponse("Erro ao coletar métricas", { status: 500 });
+  }
+}
+```
+
+**Verificar se está funcionando:**
+```bash
+curl https://skyemperor.space/api/monitoring | head -10
+```
+
+### 4.6 Sistema de Alertas
+
+| Alerta | Condição | Severidade |
+|---|---|---|
+| Instância inacessível | Node Exporter DOWN no Prometheus | 🔴 Crítico |
+| Aplicação fora do ar | backend-api DOWN no Prometheus | 🔴 Crítico |
+| CPU elevada (instância) | CPU EC2 > 50% por mais de 5 min | 🟠 Alto |
+| Memória crítica | Memória disponível < 25% | 🟠 Alto |
+| CPU da aplicação elevada | CPU do processo > 50% | 🟠 Alto |
+| Sem dados das estações | Nenhuma leitura MQTT por > 30 min | 🟡 Médio |
+| Falha no CI/CD | Pipeline GitHub Actions com falha | 🟠 Alto |
 
 ---
 
-## 🚨 6. Procedimento de Resposta a Incidentes
+## 🚨 5. Procedimento de Resposta a Incidentes
 
 ### Fluxo geral
 
-1. **Alerta dispara** no Grafana (visual em vermelho) ou CloudWatch (e-mail/SNS)
+1. **Alerta dispara** no Grafana (visual em vermelho) ou CloudWatch
 2. **Membro on-call** verifica o dashboard para contexto do alerta
 3. **Diagnóstico:** identificar se é pico pontual ou degradação sustentada
-4. **Ação imediata:** seguir a tabela de resposta abaixo
+4. **Ação imediata:** seguir a tabela abaixo
 5. **Registro:** documentar causa, ação tomada e tempo de resolução (MTTR)
 
 ### Tabela de resposta por tipo de incidente
 
 | Incidente | Ação Imediata | Ação de Médio Prazo |
 |---|---|---|
-| Container parado | `docker compose restart <serviço>` | Investigar logs (`docker logs`) |
-| CPU > 50% sustentada | Verificar CPUCreditBalance no CloudWatch | Avaliar upgrade de instância (seção 3.5) |
-| Disco < 20% | Limpar logs antigos; verificar tabela `measurements` | Acionar storage auto-scaling do RDS |
-| Latência P95 > 2s | Verificar VUs ativos e conexões abertas | Adicionar instância de frontend (Ano 4) |
+| Node Exporter DOWN | SSH no bastion e verificar conectividade com a instância | Reiniciar Node Exporter na instância afetada |
+| backend-api DOWN | Verificar se aplicação está respondendo em `skyemperor.space` | Investigar logs do processo Next.js |
+| CPU > 70% sustentada | Verificar qual instância e qual processo | Avaliar upgrade de instância (seção 3.5) |
+| Memória < 25% disponível | Identificar processo consumindo memória | Se for a aplicação, verificar vazamento (gráfico 4) |
+| RSS da aplicação crescendo | Verificar gráfico 4 por mais de 30 min | Reiniciar o processo Next.js; investigar causa |
+| Sem dados das estações | Verificar broker MQTT e subscriber | Reiniciar `tecsus-subscriber` |
 | Falha no CI/CD | Verificar logs do GitHub Actions | Corrigir build antes de novo merge |
-| Sem dados das estações | Verificar broker MQTT e subscriber | Reiniciar serviço `tecsus-mqtt-subscriber` |
-
-**SLA de disponibilidade:** downtime zero via infraestrutura Multi-AZ (RDS) e ReplicaSet (MongoDB), com failover automático em menos de **30 segundos**.
-
-**Canal de alertas:** e-mail (a confirmar integração com Telegram pela equipe).
 
 ---
 
-## 📈 7. Resultados dos Testes de Stress
+## 📈 6. Resultados dos Testes de Stress
 
-### 7.1 Resumo dos Testes HTTP (K6 v0.57.0)
+### 6.1 Resumo dos Testes HTTP (K6 v0.57.0)
 
-79.159 requisições em 58 minutos | Banco: 9,1 milhões de medições | Taxa de erro: **0,00%**
 
 | Endpoint | P95 medido | Limite SLA | Status |
 |---|---|---|---|
@@ -294,19 +289,17 @@ docker compose -f docker-compose.monitoring.yml up -d
 | GET /api/stations | 13.239 ms | 2.000 ms | ⚠️ Saturado acima de 150 VUs |
 | POST /api/metrics (IoT) | 9.876 ms | 2.000 ms | ⚠️ Saturado acima de 150 VUs |
 
-> A infra recomendada para produção (2× t3.medium + ALB) suporta até ~400 VUs.
+### 6.2 Métricas CloudWatch — Teste de Stress
 
-### 7.2 Métricas CloudWatch Durante os Testes
+| Instância | CPU pico | Observação |
+|---|---|---|
+| tecsus-frontend (t3.small) | 53,8% | ⚠️ Gargalo — CPU elevada sob carga do Ano 10 |
+| tecsus-mqtt-subscriber (t3.micro) | 42,0% | ✅ Estável |
+| tecsus-db-postgres (t3.micro) | ~18% | ✅ Banco não é o gargalo |
+| tecsus-db-mongo (t3.micro) | ~3,4% | ✅ Estável |
+| tecsus-data-processor (t3.micro) | ~0,3% | ✅ Estável |
 
-| Instância | CPU pico | CPUCreditBalance | Observação |
-|---|---|---|---|
-| tecsus-frontend (t3.small) | 43,8% | 285 (↓ de 576) | ⚠️ Gargalo identificado |
-| tecsus-mqtt-subscriber (t3.micro) | 42,0% | Estável | ✅ |
-| tecsus-db-postgres (t3.micro) | ~18% | Estável | ✅ Banco não é o gargalo |
-| tecsus-db-mongo (t3.micro) | ~3,4% | Estável | ✅ |
-| tecsus-data-processor (t3.micro) | ~0,3% | Estável | ✅ |
-
-### 7.3 Teste de Pipeline MQTT — 100 Estações Simultâneas
+### 6.3 Teste de Pipeline MQTT — 100 Estações Simultâneas
 
 | Métrica | Valor | Status |
 |---|---|---|
@@ -314,57 +307,52 @@ docker compose -f docker-compose.monitoring.yml up -d
 | Taxa de sucesso | 100% | ✅ |
 | Latência média broker | 0,2 ms | ✅ |
 | Latência máxima | 1,0 ms | ✅ |
-| CPUCreditBalance durante teste | 576 (sem consumo) | ✅ |
 
 > O pipeline IoT é robusto e **não representa gargalo**. O gargalo identificado é exclusivamente o frontend sob carga de usuários simultâneos.
 
 ---
 
-## 🔧 8. Frequência de Coleta e Retenção
+## 🔧 7. Frequência de Coleta e Retenção
 
 | Parâmetro | Configuração |
 |---|---|
 | Intervalo de scraping (Prometheus) | A cada 15 segundos |
 | Retenção de métricas (Prometheus) | 15 dias (configurável) |
-| Frequência de avaliação de alertas | A cada 1 minuto |
-| Atualização dos dashboards (Grafana) | Automática a cada 30 segundos |
-| Análise de tendências | Semanal, via dashboards históricos |
-| Granularidade CloudWatch | 5 minutos (padrão) / 1 minuto (detalhado) |
+| Atualização dos dashboards (Grafana) | Automática a cada 5 segundos |
+| Granularidade CloudWatch | 5 minutos (padrão) |
 
 ---
 
-## 📋 9. Indicadores de Monitoramento (KPIs)
+## 📋 8. Indicadores de Monitoramento (KPIs)
 
-- **Uptime da aplicação:** percentual de disponibilidade mensal
-- **Tempo médio de resposta da API:** P50, P90 e P99
+- **Status UP/DOWN de cada instância EC2** — via Prometheus targets
+- **CPU e memória por instância** — via Node Exporter
+- **CPU do processo Node.js** — via prom-client (`inception_api_process_cpu_seconds_total`)
+- **Memória RSS da aplicação** — indicador de vazamento de memória
+- **Event loop lag** — indicador de responsividade da aplicação
+- **GC (Garbage Collection)** — frequência e duração por tipo (minor/major/incremental)
 - **Taxa de erros HTTP 4xx e 5xx** por hora
-- **Uso médio e pico de CPU e memória** por serviço
-- **CPUCreditBalance** das instâncias T3 — monitorado continuamente para evitar throttling silencioso
-- **Volume de dados meteorológicos** processados por hora e por estação
-- **Tamanho acumulado da tabela `measurements`** — query mensal:
+- **Tamanho acumulado da tabela `measurements`:**
   ```sql
   SELECT pg_size_pretty(pg_total_relation_size('measurements'));
   ```
-- **MTTR** (tempo médio de resolução de incidentes)
-- **Número de alertas disparados por semana** e percentual resolvidos em menos de 1 hora
+- **MTTR** — tempo médio de resolução de incidentes
 
 ---
 
-## 🛠️ 10. Ferramentas Utilizadas
+## 🛠️ 9. Ferramentas Utilizadas
 
 | Ferramenta | Função | Versão |
 |---|---|---|
 | Prometheus | Coleta e armazenamento de métricas (time-series) | v2.x |
-| Grafana | Visualização de dashboards e gestão de alertas visuais | v10.x |
-| Node Exporter | Exportador de métricas do sistema operacional (host) | v1.x |
-| cAdvisor | Exportador de métricas de containers Docker | v0.49+ |
-| AWS CloudWatch | Monitoramento de infraestrutura AWS com alarmes proativos | — |
-| Docker Compose | Orquestração dos serviços de monitoramento | v2.x |
-| GitHub Actions | Automação de CI/CD e notificação de status de build | — |
-| K6 | Execução de testes de stress e validação de thresholds | v0.57.0 |
+| Grafana | Visualização de dashboards e alertas visuais | v10.x |
+| Node Exporter | Métricas de SO das instâncias EC2 (CPU, RAM, disco, rede) | v1.8.2 |
+| prom-client | Instrumentação do processo Node.js da aplicação | v15.x |
+| AWS CloudWatch | Monitoramento gerenciado da infraestrutura AWS | — |
+| Docker Compose | Orquestração da stack no bastion | v2.x |
+| GitHub Actions | Automação de CI/CD | — |
+| K6 | Teste de stress (referência de carga projetada) | v0.57.0 |
 
 ---
 
-
-
-_Documento elaborado pelo Grupo Inception_ 
+_Documento elaborado pelo Grupo Inception_
