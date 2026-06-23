@@ -75,7 +75,7 @@ Os quatro dashboards abaixo foram configurados e validados com a aplicação rod
 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
 ```
 
-Mostra o uso percentual de CPU das 5 instâncias EC2 identificadas pelos IPs privados reais da VPC. Em operação normal (~20%), há margem confortável antes do threshold de alerta (70%). No teste de stress, o frontend chegou a 53,8% sob carga do Ano 10 (259 VUs).
+Mostra o uso percentual de CPU das 5 instâncias EC2 identificadas pelos IPs privados reais da VPC. Em operação normal (~20%), há margem confortável antes do threshold de alerta (50%). No teste de stress, o frontend chegou a 53,8% sob carga do Ano 10 (259 VUs).
 
 #### Gráfico 2 — Memória Disponível por Instância EC2 (%)
 
@@ -105,7 +105,7 @@ Memória física (RSS) usada pelo processo Node.js. Valor atual: ~102–104 MB (
 
 | Sinal Monitorado | Threshold | O que significa |
 |---|---|---|
-| CPU das instâncias EC2 > 70% por 5 min | Grafana / CloudWatch | Saturação iminente. No teste, 53,8% no frontend já correspondia à carga do Ano 10 com latência fora do SLA |
+| CPU das instâncias EC2 > 50% por 5 min | Grafana / CloudWatch | Saturação iminente. No teste, 53,8% no frontend já correspondia à carga do Ano 10 com latência fora do SLA |
 | Memória disponível < 25% | Grafana / CloudWatch | Instâncias t3.micro com 1GB de RAM têm margem pequena — < 250MB livres indica risco real |
 | CPU da aplicação > 50% | Grafana (prom-client) | Processo Node.js consumindo quase toda a CPU — sobrecarga de requisições |
 | Memória RSS crescendo sem parar | Grafana (prom-client) | Possível vazamento de memória |
@@ -268,7 +268,7 @@ curl https://skyemperor.space/api/monitoring | head -10
 |---|---|---|
 | Node Exporter DOWN | SSH no bastion e verificar conectividade com a instância | Reiniciar Node Exporter na instância afetada |
 | backend-api DOWN | Verificar se aplicação está respondendo em `skyemperor.space` | Investigar logs do processo Next.js |
-| CPU > 70% sustentada | Verificar qual instância e qual processo | Avaliar upgrade de instância (seção 3.5) |
+| CPU > 50% sustentada | Verificar qual instância e qual processo | Avaliar upgrade de instância (seção 3.5) |
 | Memória < 25% disponível | Identificar processo consumindo memória | Se for a aplicação, verificar vazamento (gráfico 4) |
 | RSS da aplicação crescendo | Verificar gráfico 4 por mais de 30 min | Reiniciar o processo Next.js; investigar causa |
 | Sem dados das estações | Verificar broker MQTT e subscriber | Reiniciar `tecsus-subscriber` |
