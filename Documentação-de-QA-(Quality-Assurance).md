@@ -292,6 +292,43 @@ Essa opção permite agendar o envio automático ao final de cada sprint via **G
 ============================================================
   Legenda: ✅ Meta atingida  ❌ Meta não atingida  ⚠️ Verificar manualmente
 ============================================================
+</code></pre>
+<h3>SPRINT 4 — 21/06/2026</h3>
+<pre><code>============================================================
+  RELATÓRIO QA — SPRINT 4
+  Gerado em: 22/06/2026 01:16
+============================================================
+
+JIRA — Métricas do PO
+  Total de tasks na sprint: 18
+  ✅ Tasks com descrição: 100.0% (0 sem descrição | meta: ≥ 80%)
+  ✅ Tasks com critérios de aceitação: 100.0% (0 sem critérios | meta: ≥ 80%)
+
+GITHUB — Branches e Commits
+  ✅ Branches no padrão: 100.0% (meta: ≥ 90%)
+  ❌ Commits no padrão: 88.9% (meta: ≥ 90%)
+
+GITHUB — Pipeline & Pull Requests
+  ✅ Taxa sucesso pipeline: 90.0% (meta: ≥ 90%)
+  ✅ Tempo médio pipeline: 0.5 min (meta: ≤ 1 min)
+  ✅ Taxa aprovação de PR: 100.0% (meta: ≥ 80%)
+  ✅ Tempo médio revisão PR: 4.5h (meta: ≤ 24h)
+
+JEST — Cobertura de Testes
+  ✅ Cobertura geral (Statements): 94.16% (meta: ≥ 70%)
+     Branch: 87.62% | Funções: 92.5% | Linhas: 96.12%
+  ✅ Todos os arquivos acima da meta individual.
+  ✅ Rotas com cobertura: 73.7% (14/19 routes cobertos)
+  🔍 Rotas sem nenhum teste:
+     ⬜ app/api/auth/[...nextauth]/route.ts
+     ⬜ app/api/groupings/route.ts
+     ⬜ app/api/monitoring/route.ts
+     ⬜ app/api/stations/[id]/latest/route.ts
+     ⬜ app/api/users/first-access/route.ts
+
+============================================================
+  Legenda: ✅ Meta atingida  ❌ Meta não atingida  ⚠️  Verificar manualmente
+============================================================
 </code></pre></body></html><!--EndFragment-->
 </body>
 </html>
